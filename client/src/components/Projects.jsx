@@ -1,107 +1,114 @@
-import React from 'react';
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
-import { motion } from 'framer-motion';
+import { FaGithub } from 'react-icons/fa';
+import { allProjects, featured, others } from '../data/projects';
+import { layers, profile } from '../data/profile';
+import { art } from './ProjectArt';
+import Reveal from './Reveal';
+import SectionHead from './SectionHead';
 
-const Projects = () => {
-    // ... portfolios data ...
-    const portfolios = [
-        {
-            id: 1,
-            title: 'AI-Chatbot',
-            description: 'An AI-powered chatbot application with natural language processing capabilities.',
-            tech: 'html, css, js, express',
-            github: 'https://github.com/Aradhya-Bhardwaj/AI-Chatbot',
-            demo: 'https://demo.com',
-        },
-        {
-            id: 2,
-            title: 'Task Management App',
-            description: 'A productivity tool to manage tasks with drag-and-drop features.',
-            tech: 'React, Firebase, Tailwind',
-            github: 'https://github.com',
-            demo: 'https://demo.com',
-        },
-        {
-            id: 3,
-            title: 'Weather Dashboard',
-            description: 'Real-time weather forecasting app using OpenWeather API.',
-            tech: 'React, API, CSS',
-            github: 'https://github.com',
-            demo: 'https://demo.com',
-        },
-        {
-            id: 4,
-            title: 'Chat Application',
-            description: 'Real-time chat app using Socket.io.',
-            tech: 'Node.js, Socket.io, React',
-            github: 'https://github.com',
-            demo: 'https://demo.com',
-        },
-    ];
+const filters = [{ id: 'all', name: 'All' }, ...layers];
+const matches = (filter) => (project) => filter === 'all' || project.layers.includes(filter);
+
+function Demo({ project }) {
+    if (!project.demo) return null;
+    return (
+        <a href={project.demo} target="_blank" rel="noreferrer" className="btn btn--ghost">
+            Live demo <span aria-hidden="true">↗</span>
+            <span className="sr-only">of {project.title}</span>
+        </a>
+    );
+}
+
+function Feature({ project, index }) {
+    const Art = art[project.id];
+    return (
+        <article
+            id={`project-${project.id}`}
+            className={`feature tint tint--${project.id}`}
+            style={{ '--n': index }}
+            aria-labelledby={`${project.id}-title`}
+        >
+            <div className="feature__body">
+                <p className="feature__kind">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    {project.kind}
+                </p>
+                <h3 id={`${project.id}-title`} className="feature__title">{project.title}</h3>
+                <p className="feature__summary">{project.summary}</p>
+                <ul className="feature__points">
+                    {project.points.map((point) => (
+                        <li key={point}>{point}</li>
+                    ))}
+                </ul>
+                <ul className="tags" aria-label="Technology stack">
+                    {project.stack.map((item) => (
+                        <li key={item}>{item}</li>
+                    ))}
+                </ul>
+                <div className="mt-auto flex flex-wrap gap-3 pt-2">
+                    <a href={project.github} target="_blank" rel="noreferrer" className="btn btn--solid">
+                        <FaGithub aria-hidden="true" /> View code
+                        <span className="sr-only">for {project.title} on GitHub</span>
+                    </a>
+                    <Demo project={project} />
+                </div>
+            </div>
+            <div className="feature__art">{Art && <Art />}</div>
+        </article>
+    );
+}
+
+export default function Projects({ filter, onFilter }) {
+    const shownFeatured = featured.filter(matches(filter));
+    const shownOthers = others.filter(matches(filter));
+    const total = shownFeatured.length + shownOthers.length;
 
     return (
-        <div
-            name="projects"
-            className="w-full text-white md:min-h-screen pt-20"
-        >
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8 }}
-                className="max-w-screen-lg p-4 mx-auto flex flex-col justify-center w-full h-full"
-            >
-                <div className="pb-8">
-                    <p className="text-4xl font-bold inline border-b-4 border-gray-500">
-                        Projects
-                    </p>
-                    <p className="py-6">Check out some of my work right here</p>
-                </div>
+        <section id="projects" className="section section--band" aria-labelledby="projects-title">
+            <div className="shell">
+                <SectionHead id="projects-title" label="The things I built" title={<>Selected <em>work</em></>}>
+                    From agent pipelines to deployment pipelines. Every project here links to its source.
+                </SectionHead>
 
-                <div className="grid sm:grid-cols-2 md:grid-cols-2 gap-12 px-12 sm:px-0">
-                    {portfolios.map(({ id, title, description, tech, github, demo }) => (
-                        <div key={id} className="glass-card rounded-xl duration-300 hover:scale-[1.02] p-6 flex flex-col justify-between group relative overflow-hidden">
-                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-blue-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
-
-                            <div>
-                                <h3 className="text-2xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                                    {title}
-                                </h3>
-                                <p className="text-gray-300 text-sm leading-relaxed mb-4">
-                                    {description}
-                                </p>
-                                <div className="flex flex-wrap gap-2 mb-6">
-                                    {tech.split(',').map((item, index) => (
-                                        <span key={index} className="px-3 py-1 text-xs font-medium text-cyan-300 bg-cyan-900/30 rounded-full border border-cyan-500/30">
-                                            {item.trim()}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-4 mt-auto">
-                                <a
-                                    href={github}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="flex-1 px-4 py-2 flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-gray-700 to-gray-900 rounded-lg hover:from-gray-600 hover:to-gray-800 transition-all duration-300 border border-gray-600 group/btn"
-                                >
-                                    <FaGithub size={18} className="group-hover/btn:scale-110 transition-transform" /> Code
-                                </a>
-                                <a
-                                    href={demo}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="flex-1 px-4 py-2 flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 rounded-lg hover:from-cyan-500 hover:to-blue-500 transition-all duration-300 shadow-lg shadow-cyan-500/20 group/btn"
-                                >
-                                    <FaExternalLinkAlt size={16} className="group-hover/btn:scale-110 transition-transform" /> Demo
-                                </a>
-                            </div>
-                        </div>
+                <div className="filters" role="group" aria-label="Filter projects by stack layer">
+                    {filters.map(({ id, name }) => (
+                        <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)}>
+                            {name}
+                            <sup>{allProjects.filter(matches(id)).length}</sup>
+                        </button>
                     ))}
                 </div>
-            </motion.div>
-        </div>
-    );
-};
+                <p className="sr-only" role="status">Showing {total} projects</p>
 
-export default Projects;
+                <div className="features">
+                    {shownFeatured.map((project) => (
+                        <Feature key={project.id} project={project} index={featured.indexOf(project)} />
+                    ))}
+                </div>
+
+                {shownOthers.length > 0 && (
+                    <>
+                        <h3 className="more__title">More from GitHub</h3>
+                        <ul className="more">
+                            {shownOthers.map((project) => (
+                                <Reveal as="li" key={project.id}>
+                                    <a href={project.demo || project.github} target="_blank" rel="noreferrer" className="more__row">
+                                        <span className="more__name">{project.title}</span>
+                                        <span className="more__summary">{project.summary}</span>
+                                        <span className="more__stack">{project.stack.join(' · ')}</span>
+                                        <span className="more__arrow" aria-hidden="true">↗</span>
+                                    </a>
+                                </Reveal>
+                            ))}
+                        </ul>
+                    </>
+                )}
+
+                <p className="mt-12">
+                    <a href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer" className="link inline-block pt-2 font-mono text-sm">
+                        All repositories on GitHub ↗
+                    </a>
+                </p>
+            </div>
+        </section>
+    );
+}

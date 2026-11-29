@@ -1,105 +1,122 @@
-import React from 'react';
-import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaNodeJs, FaGithub } from 'react-icons/fa';
-import { SiTailwindcss, SiExpress, SiMongodb } from 'react-icons/si';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import {
+    SiAmazonwebservices, SiAnsible, SiCplusplus, SiCss3, SiDjango, SiDocker, SiExpress, SiFigma, SiGithubactions,
+    SiGrafana, SiHtml5, SiJavascript, SiJenkins, SiKubernetes, SiLaravel, SiMongodb, SiMysql,
+    SiNginx, SiNodedotjs, SiPhp, SiPrometheus, SiPython, SiReact, SiSqlite, SiTailwindcss,
+    SiTerraform, SiVite,
+} from 'react-icons/si';
+import { FaProjectDiagram, FaGithub } from 'react-icons/fa';
+import { coursework, skillGroups } from '../data/skills';
+import { allProjects, archive } from '../data/projects';
+import { useMedia } from '../hooks/useMedia';
+import StackModel from './StackModel';
+import Reveal from './Reveal';
+import SectionHead from './SectionHead';
 
-const Skills = () => {
-    const techs = [
-        {
-            id: 1,
-            src: <FaHtml5 size={50} className="mx-auto text-orange-500" />,
-            title: 'HTML',
-            style: 'shadow-orange-500',
-        },
-        {
-            id: 2,
-            src: <FaCss3Alt size={50} className="mx-auto text-blue-500" />,
-            title: 'CSS',
-            style: 'shadow-blue-500',
-        },
-        {
-            id: 3,
-            src: <FaJs size={50} className="mx-auto text-yellow-500" />,
-            title: 'JavaScript',
-            style: 'shadow-yellow-500',
-        },
-        {
-            id: 4,
-            src: <FaReact size={50} className="mx-auto text-blue-600" />,
-            title: 'React',
-            style: 'shadow-blue-600',
-        },
-        {
-            id: 5,
-            src: <SiTailwindcss size={50} className="mx-auto text-sky-400" />,
-            title: 'Tailwind',
-            style: 'shadow-sky-400',
-        },
-        {
-            id: 6,
-            src: <FaNodeJs size={50} className="mx-auto text-green-500" />,
-            title: 'Node JS',
-            style: 'shadow-green-500',
-        },
-        {
-            id: 7,
-            src: <SiExpress size={50} className="mx-auto text-white" />,
-            title: 'Express',
-            style: 'shadow-white',
-        },
-        {
-            id: 8,
-            src: <SiMongodb size={50} className="mx-auto text-green-400" />,
-            title: 'MongoDB',
-            style: 'shadow-green-400',
-        },
-        {
-            id: 9,
-            src: <FaGithub size={50} className="mx-auto text-gray-400" />,
-            title: 'GitHub',
-            style: 'shadow-gray-400',
-        },
-    ];
-
-    return (
-        <div
-            name="skills"
-            className="w-full min-h-screen pt-20"
-        >
-            <motion.div
-                initial={{ opacity: 0, x: -100 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8 }}
-                className="max-w-screen-lg mx-auto p-4 flex flex-col justify-center w-full h-full text-white"
-            >
-                <div>
-                    <p className="text-4xl font-bold border-b-4 border-gray-500 p-2 inline">
-                        Skills
-                    </p>
-                    <p className="py-6">These are the technologies I've worked with</p>
-                </div>
-
-                <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-8 text-center py-8 px-12 sm:px-0">
-                    {techs.map(({ id, src, title, style }) => (
-                        <div
-                            key={id}
-                            className={`glass-card group hover:scale-105 duration-500 py-4 rounded-xl ${style} relative overflow-hidden`}
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                            <div className="relative z-10">
-                                <div className="w-20 mx-auto py-3 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] transition-all duration-300">
-                                    {src}
-                                </div>
-                                <p className="mt-4 font-semibold tracking-wide group-hover:text-cyan-400 transition-colors duration-300">
-                                    {title}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </motion.div>
-        </div>
-    );
+const icons = {
+    React: SiReact, JavaScript: SiJavascript, HTML: SiHtml5, CSS: SiCss3, 'Tailwind CSS': SiTailwindcss, Vite: SiVite,
+    'Node.js': SiNodedotjs, Express: SiExpress, Django: SiDjango, Laravel: SiLaravel,
+    MongoDB: SiMongodb, MySQL: SiMysql, 'SQL.js': SiSqlite,
+    Docker: SiDocker, Kubernetes: SiKubernetes, Jenkins: SiJenkins, 'GitHub Actions': SiGithubactions,
+    Terraform: SiTerraform, Ansible: SiAnsible, AWS: SiAmazonwebservices, Nginx: SiNginx, Prometheus: SiPrometheus, Grafana: SiGrafana,
+    Figma: SiFigma,
+    Python: SiPython, 'C++': SiCplusplus, PHP: SiPhp, 'LangGraph.js': FaProjectDiagram,
 };
 
-export default Skills;
+const sources = new Map([...allProjects, ...archive, ...coursework].map((entry) => [entry.id, entry]));
+
+function Evidence({ skill }) {
+    const Icon = icons[skill.name];
+    return (
+        <div className="evidence">
+            <div className="evidence__top">
+                {Icon && <Icon aria-hidden="true" />}
+                <h4>{skill.name}</h4>
+            </div>
+            <p className="evidence__label">Where I have used it</p>
+            {skill.used.length === 0 && <p>{skill.note}</p>}
+            <ul key={skill.name}>
+                {skill.used.map((id, i) => {
+                    const source = sources.get(id);
+                    return (
+                        <li key={id} style={{ '--i': i }}>
+                            <a href={source.github} target="_blank" rel="noreferrer">
+                                <span>{source.title}</span>
+                                <FaGithub aria-hidden="true" />
+                                <span className="sr-only">on GitHub</span>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+}
+
+export default function Skills() {
+    const [selected, setSelected] = useState(skillGroups[0].skills[0]);
+    const wide = useMedia('(min-width: 1024px)');
+    const hover = useMedia('(hover: hover) and (pointer: fine)');
+    // The model lights the layer that the selected tool belongs to, if it belongs to one.
+    const layerOf = (skill) => skillGroups.find((group) => group.skills.some((s) => s.name === skill.name)).name.toLowerCase();
+    const selectLayer = (id) => setSelected(skillGroups.find((group) => group.name.toLowerCase() === id).skills[0]);
+
+    return (
+        <section id="skills" className="section section--raised" aria-labelledby="skills-title">
+            <div className="shell">
+                <SectionHead id="skills-title" label="The toolbox" title={<>Tools I <em>work</em> with</>}>
+                    Full stack is my major and DevOps my minor. Pick a tool to see where I have used it.
+                </SectionHead>
+
+                <div className="skills">
+                    <div>
+                        {skillGroups.map((group, g) => (
+                            <Reveal key={group.name} delay={g * 60} className="skillrow">
+                                <div className="skillrow__head">
+                                    <h3>
+                                        {group.name}
+                                        {group.tag && <span className="skillrow__tag">{group.tag}</span>}
+                                    </h3>
+                                    <p>{group.note}</p>
+                                </div>
+                                <ul className="skillrow__list">
+                                    {group.skills.map((skill) => {
+                                        const Icon = icons[skill.name];
+                                        return (
+                                            <li key={skill.name}>
+                                                <button
+                                                    type="button"
+                                                    className="chip"
+                                                    aria-pressed={selected.name === skill.name}
+                                                    onClick={() => setSelected(skill)}
+                                                    onPointerEnter={hover ? () => setSelected(skill) : undefined}
+                                                >
+                                                    {Icon && <Icon aria-hidden="true" />}
+                                                    {skill.name}
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                                {!wide && group.skills.some((skill) => skill.name === selected.name) && (
+                                    <div className="skillrow__evidence" aria-live="polite">
+                                        <Evidence skill={selected} />
+                                    </div>
+                                )}
+                            </Reveal>
+                        ))}
+                    </div>
+
+                    {wide && (
+                        <aside className="skills__aside">
+                            <StackModel active={layerOf(selected)} onChoose={selectLayer} />
+                            <div aria-live="polite">
+                                <Evidence skill={selected} />
+                            </div>
+                        </aside>
+                    )}
+                </div>
+            </div>
+        </section>
+    );
+}

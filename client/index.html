@@ -2,12 +2,42 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Portfolio</title>
+    <title>Aradhya Bhardwaj — Full-Stack Developer</title>
+    <meta name="description" content="Portfolio of Aradhya Bhardwaj, a 4th-year B.Tech Computer Science student seeking full-stack developer roles, with a DevOps minor and an interest in UI design." />
+    <meta name="author" content="Aradhya Bhardwaj" />
+    <meta name="theme-color" content="#EFE9DF" />
+    <script>
+      // Set the theme before anything paints: the saved choice, otherwise the system setting.
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0E1118' : '#EFE9DF';
+      })();
+    </script>
+    <style>
+      html { background: #efe9df; }
+      html[data-theme='dark'] { background: #0e1118; }
+    </style>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aradhya Bhardwaj — Full-Stack Developer" />
+    <meta property="og:description" content="Full-stack projects with a DevOps minor. Selected work, skills and contact." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>This portfolio needs JavaScript. You can find my work at https://github.com/Aradhya-Bhardwaj</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

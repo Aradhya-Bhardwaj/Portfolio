@@ -1,79 +1,76 @@
-import React from 'react';
-import { Typewriter } from 'react-simple-typewriter';
-import { Link } from 'react-scroll';
-import { motion } from 'framer-motion';
-import { FaArrowRight } from 'react-icons/fa';
-import HeroImage from '../assets/hero_image.png';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { profile } from '../data/profile';
+import { featured } from '../data/projects';
+import KineticName from './KineticName';
+import HeroStage from './HeroStage';
 
-const Hero = () => {
+export default function Hero({ onExplore, onPlay }) {
     return (
-        <div
-            name="home"
-            className="h-screen w-full bg-transparent"
-        >
-            <div className="max-w-screen-lg mx-auto flex flex-col items-center justify-center h-full px-4 md:flex-row">
+        <section id="home" className="hero" aria-label="Introduction">
+            <div className="shell hero__grid">
+                <div className="hero__copy">
+                    <p className="eyebrow rise" style={{ '--d': '0ms' }}>
+                        <span className="eyebrow__dot" />
+                        {profile.status}
+                    </p>
 
-                {/* Text Section */}
-                <div className="flex flex-col justify-center h-full md:w-1/2">
-                    <h2 className="text-4xl sm:text-7xl font-bold text-white">
-                        I'm a <br />
-                        <span className="text-cyan-500">
-                            <Typewriter
-                                words={['Full Stack Developer', 'UI Designer', 'Tech Enthusiast']}
-                                loop={0}
-                                cursor
-                                cursorStyle='_'
-                                typeSpeed={70}
-                                deleteSpeed={50}
-                                delaySpeed={1000}
-                            />
-                        </span>
-                    </h2>
-                    <motion.p
-                        initial={{ opacity: 0, x: -50 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                        className="text-gray-400 py-4 max-w-md font-body text-lg"
-                    >
-                        I have a passion for building and designing software.
-                        Currently, I love to work on web application using technologies like
-                        React, Tailwind, Node JS and Express.
-                    </motion.p>
+                    <KineticName lines={[profile.firstName, profile.lastName]} />
 
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.5 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5, delay: 0.4 }}
-                    >
-                        <Link
-                            to="projects"
-                            smooth
-                            duration={500}
-                            className="group text-white w-fit px-6 py-3 my-2 flex items-center rounded-md bg-gradient-to-r from-cyan-500 to-blue-500 cursor-pointer hover:shadow-lg hover:shadow-cyan-500/50 transition-all duration-300"
+                    <p className="hero__lede rise" style={{ '--d': '520ms' }}>
+                        I <em>design</em> the screens, <em>build</em> the full stack behind them, and <em>ship</em> it with DevOps.
+                    </p>
+
+                    <div className="rise flex flex-wrap items-center gap-3" style={{ '--d': '640ms' }}>
+                        <a
+                            href="#story"
+                            className="btn btn--solid"
+                            onClick={(event) => {
+                                event.preventDefault();
+                                onPlay();
+                            }}
                         >
-                            Portfolio
-                            <span className="group-hover:rotate-90 duration-300">
-                                <FaArrowRight size={25} className="ml-1" />
-                            </span>
-                        </Link>
-                    </motion.div>
+                            <span aria-hidden="true">▶</span> Watch my story
+                        </a>
+                        <a href="#projects" className="btn btn--ghost" onClick={() => onExplore('all')}>
+                            See my work <span className="btn__arrow" aria-hidden="true">↓</span>
+                        </a>
+                        {profile.resume && (
+                            <a href={profile.resume} target="_blank" rel="noreferrer" className="btn btn--ghost">
+                                Résumé <span aria-hidden="true">↗</span>
+                            </a>
+                        )}
+                        <span className="flex gap-2 sm:ml-3">
+                            <a href={profile.github} target="_blank" rel="noreferrer" className="icon-btn" aria-label="GitHub profile">
+                                <FaGithub />
+                            </a>
+                            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="icon-btn" aria-label="LinkedIn profile">
+                                <FaLinkedinIn />
+                            </a>
+                        </span>
+                    </div>
                 </div>
 
-                {/* Image Section */}
-                <div className="md:w-1/2 flex justify-center mt-10 md:mt-0">
-                    <motion.img
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        src={HeroImage}
-                        alt="my profile"
-                        className="rounded-2xl mx-auto w-2/3 md:w-full max-w-sm shadow-2xl shadow-cyan-500/20 hover:scale-105 duration-300 ring-2 ring-cyan-500/50"
-                    />
+                <div className="hero__visual">
+                    <HeroStage onExplore={onExplore} />
                 </div>
-
             </div>
-        </div>
-    );
-};
 
-export default Hero;
+            {/* A quick route into the main work, for visitors who scan. */}
+            <nav className="index rise" style={{ '--d': '760ms' }} aria-label="Featured projects">
+                <ol className="shell">
+                    {featured.map((project, i) => (
+                        <li key={project.id}>
+                            <a href={`#project-${project.id}`} className={`tint tint--${project.id}`} onClick={() => onExplore('all')}>
+                                <span className="index__num">{String(i + 1).padStart(2, '0')}</span>
+                                <span className="index__text">
+                                    <span className="index__title">{project.title}</span>
+                                    <span className="index__kind">{project.kind}</span>
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </nav>
+        </section>
+    );
+}

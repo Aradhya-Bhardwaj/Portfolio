@@ -1,117 +1,121 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { FaGithub, FaLinkedin, FaEnvelope } from 'react-icons/fa';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { profile } from '../data/profile';
+import Reveal from './Reveal';
 
-const Contact = () => {
-    // ... existing state ...
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        message: ''
-    });
-    const [status, setStatus] = useState('');
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+const empty = { name: '', email: '', message: '' };
 
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+const channels = [
+    profile.resume && { label: 'Résumé', value: 'PDF', href: profile.resume, Icon: FaFileAlt },
+    profile.email && { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, Icon: FaEnvelope },
+    { label: 'LinkedIn', value: 'in/aradhya-bhardwaj', href: profile.linkedin, Icon: FaLinkedinIn },
+    { label: 'GitHub', value: '@Aradhya-Bhardwaj', href: profile.github, Icon: FaGithub },
+].filter(Boolean);
+
+export default function Contact() {
+    const [form, setForm] = useState(empty);
+    const [status, setStatus] = useState('idle');
+
+    const change = (event) => {
+        const { name, value } = event.target;
+        event.target.setCustomValidity('');
+        setForm((current) => ({ ...current, [name]: value }));
+        if (status !== 'sending') setStatus('idle');
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus('Sending...');
+    const submit = async (event) => {
+        event.preventDefault();
+        const element = event.currentTarget;
+        const data = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()]));
 
+        // `required` lets whitespace through, so check the trimmed values too.
+        const blank = Object.keys(data).find((key) => !data[key]);
+        if (blank) {
+            element.elements[blank].setCustomValidity('Please fill in this field.');
+            element.reportValidity();
+            return;
+        }
+
+        setStatus('sending');
         try {
-            const response = await axios.post('http://localhost:5000/api/contact', formData);
-            if (response.data.success) {
-                setStatus('Message sent successfully!');
-                setFormData({ name: '', email: '', message: '' });
-            } else {
-                setStatus('Failed to send message.');
-            }
+            const response = await fetch(`${API_BASE}/api/contact`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+                signal: AbortSignal.timeout(12000),
+            });
+            const body = await response.json();
+            if (!response.ok || !body.success) throw new Error(body.message || body.error || 'Request failed');
+            setForm(empty);
+            setStatus('sent');
         } catch (error) {
-            console.error(error);
-            setStatus('Error sending message. Please try again.');
+            console.warn('Contact form:', error.message);
+            setStatus('error');
         }
     };
 
     return (
-        <div
-            name="contact"
-            className="w-full h-screen p-4 text-white"
-        >
-            <motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8 }}
-                className="flex flex-col p-4 justify-center max-w-screen-lg mx-auto h-full"
-            >
-                <div className="pb-8">
-                    <p className="text-4xl font-bold inline border-b-4 border-cyan-500 text-gray-200">
-                        Contact
+        <section id="contact" className="section section--contact" aria-labelledby="contact-title">
+            <div className="shell contact">
+                <Reveal className="contact__intro">
+                    <p className="eyebrow">
+                        <span className="buddy buddy--contact" aria-hidden="true" />
+                        The next chapter
                     </p>
-                    <p className="py-6 text-gray-300">Submit the form below to get in touch with me</p>
-                </div>
+                    <h2 id="contact-title" className="contact__title">
+                        Be my next <em>chapter.</em>
+                    </h2>
+                    <p className="contact__lede">
+                        I’m looking for a full-stack developer role. If you’re hiring, or have a question about my work, send a note.
+                    </p>
 
-                <div className="glass-card p-8 rounded-2xl flex flex-col md:flex-row justify-center items-start gap-8">
-                    {/* Contact Info */}
-                    <div className="w-full md:w-1/2 flex flex-col gap-6">
-                        <div className="flex items-center gap-4">
-                            <div className="p-3 bg-cyan-900/30 rounded-full text-cyan-400">
-                                <FaEnvelope size={24} />
-                            </div>
-                            <p className="text-xl text-gray-300">email@example.com</p>
-                        </div>
-                        <div className="flex gap-6 mt-4">
-                            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-cyan-400 hover:scale-110 duration-300 transition-colors">
-                                <FaGithub size={35} />
-                            </a>
-                            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="text-gray-400 hover:text-cyan-400 hover:scale-110 duration-300 transition-colors">
-                                <FaLinkedin size={35} />
-                            </a>
-                        </div>
-                    </div>
+                    <ul className="channels">
+                        {channels.map(({ label, value, href, Icon }) => (
+                            <li key={label}>
+                                <a href={href} {...(href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}>
+                                    <Icon aria-hidden="true" />
+                                    <span className="channels__label">{label}</span>
+                                    <span className="channels__value">{value}</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </Reveal>
 
-                    {/* Form */}
-                    <div className="w-full md:w-1/2">
-                        <form onSubmit={handleSubmit} className="flex flex-col w-full">
-                            <input
-                                type="text"
-                                name="name"
-                                placeholder="Enter your name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                className="p-3 bg-transparent border border-gray-600 rounded-lg text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-500"
-                                required
-                            />
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Enter your email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                className="my-4 p-3 bg-transparent border border-gray-600 rounded-lg text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-500"
-                                required
-                            />
-                            <textarea
-                                name="message"
-                                rows="6"
-                                placeholder="Enter your message"
-                                value={formData.message}
-                                onChange={handleChange}
-                                className="p-3 bg-transparent border border-gray-600 rounded-lg text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-500"
-                                required
-                            ></textarea>
+                <Reveal delay={120}>
+                    <form onSubmit={submit} className="form" aria-busy={status === 'sending'}>
+                        <label>
+                            <span>Your name</span>
+                            <input name="name" type="text" autoComplete="name" required maxLength={100} value={form.name} onChange={change} />
+                        </label>
+                        <label>
+                            <span>Your email</span>
+                            <input name="email" type="email" autoComplete="email" required maxLength={200} value={form.email} onChange={change} />
+                        </label>
+                        <label>
+                            <span>Message</span>
+                            <textarea name="message" rows={5} required maxLength={4000} value={form.message} onChange={change} />
+                        </label>
 
-                            <button className="text-white bg-gradient-to-r from-cyan-600 to-blue-600 px-8 py-3 my-8 mx-auto flex items-center rounded-lg hover:scale-105 duration-300 shadow-lg shadow-cyan-500/20 font-semibold tracking-wide hover:from-cyan-500 hover:to-blue-500">
-                                Let's talk
-                            </button>
-                            {status && <p className="text-center mt-2 font-bold text-cyan-400">{status}</p>}
-                        </form>
-                    </div>
-                </div>
-            </motion.div>
-        </div>
+                        <button type="submit" className="btn btn--screen w-full" disabled={status === 'sending'}>
+                            {status === 'sending' ? 'Sending…' : 'Send message'}
+                            {status !== 'sending' && <span aria-hidden="true">→</span>}
+                        </button>
+
+                        <p className={`form__status form__status--${status}`} role="status">
+                            {status === 'sent' && 'Thanks, your message has been sent.'}
+                            {status === 'error' && (
+                                <>
+                                    The message could not be sent just now. Your text is still here, so try again, or reach me on{' '}
+                                    <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link">LinkedIn</a>.
+                                </>
+                            )}
+                        </p>
+                    </form>
+                </Reveal>
+            </div>
+        </section>
     );
-};
-
-export default Contact;
+}

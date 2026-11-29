@@ -1,0 +1,596 @@
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    padding-top: var(--nav-h);
+}
+
+/* Atmosphere. Day: drafting paper warmed by the sun. */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(55% 60% at 76% 38%, rgb(255 170 70 / 0.3), transparent 70%),
+        linear-gradient(rgb(var(--line) / 0.055) 1px, transparent 1px) center top / 4rem 4rem,
+        linear-gradient(90deg, rgb(var(--line) / 0.055) 1px, transparent 1px) center top / 4rem 4rem;
+}
+
+/* Night: two layers of faint stars and a cool horizon. */
+[data-theme='dark'] .hero::before {
+    background: radial-gradient(50% 55% at 76% 36%, rgb(255 150 90 / 0.13), transparent 70%),
+        radial-gradient(70% 55% at 15% 100%, rgb(70 96 190 / 0.18), transparent 70%),
+        radial-gradient(1px 1px at 22px 34px, rgb(236 230 218 / 0.65), transparent 100%) 0 0 / 190px 170px,
+        radial-gradient(1px 1px at 130px 120px, rgb(236 230 218 / 0.4), transparent 100%) 0 0 / 230px 210px;
+}
+
+[data-theme='dark'] .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(1.5px 1.5px at 60px 80px, rgb(255 214 170 / 0.8), transparent 100%) 0 0 / 310px 260px,
+        radial-gradient(1px 1px at 200px 30px, rgb(190 210 255 / 0.8), transparent 100%) 0 0 / 270px 320px;
+    animation: twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+    from {
+        opacity: 0.15;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.hero__grid {
+    flex: 1;
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    padding-block: clamp(1.25rem, 3vh, 2.5rem);
+}
+
+.hero__copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1rem, 2.8vh, 1.75rem);
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.hero__visual {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (min-width: 1024px) {
+    .hero__grid {
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        gap: clamp(1rem, 2.5vw, 3rem);
+    }
+
+    .hero__visual {
+        align-self: stretch;
+    }
+
+    .hero .stage {
+        width: 100%;
+        max-width: 36rem;
+        height: 100%;
+        min-height: 28rem;
+        margin: 0 0 0 auto;
+    }
+}
+
+.rise {
+    animation: rise 0.9s var(--ease) both;
+    animation-delay: var(--d, 0ms);
+}
+
+/* ---------- Kinetic name ---------- */
+.name {
+    /* sized from the column so the longer line always fits, and capped by viewport height */
+    font-size: min(27.5cqi, 21vh, 13.5rem);
+    font-size: min(27.5cqi, 21svh, 13.5rem);
+    line-height: 0.84;
+    letter-spacing: -0.012em;
+}
+
+.name__line {
+    display: block;
+    white-space: nowrap;
+}
+
+.name__slot {
+    display: inline-block;
+    /* clip only below the baseline box while letters rise in */
+    clip-path: inset(-20% -10% -6% -10%);
+}
+
+.name__letter {
+    display: inline-block;
+    font-variation-settings: 'opsz' 96, 'wdth' 75, 'wght' var(--wght, 800);
+    transition: font-variation-settings 0.25s ease-out;
+    animation: letter-in 1s var(--ease) both;
+    animation-delay: calc(80ms + var(--i) * 38ms);
+}
+
+.name__dot {
+    display: inline-block;
+    margin-left: 0.05em;
+    animation: dot-in 0.6s var(--ease) both;
+    animation-delay: calc(500ms + var(--i) * 38ms);
+}
+
+.name__dot .buddy {
+    display: block;
+    width: 0.24em;
+    height: 0.24em;
+    animation: hop 4s ease-in-out 2.5s infinite;
+}
+
+[data-theme='dark'] .name__dot .buddy {
+    box-shadow: 0 0 0.18em rgb(var(--accent) / 0.55);
+}
+
+@keyframes hop {
+    0%,
+    78%,
+    100% {
+        transform: none;
+    }
+    82% {
+        transform: scale(1.18, 0.82);
+    }
+    88% {
+        transform: translateY(-0.12em) scale(0.92, 1.08);
+    }
+    94% {
+        transform: scale(1.1, 0.9);
+    }
+}
+
+@keyframes letter-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.7em) rotate(5deg);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes dot-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5em) rotate(-90deg);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.hero__lede {
+    max-width: 36rem;
+    font-size: clamp(1.2rem, 1.85vw, 1.6rem);
+    line-height: 1.32;
+    font-variation-settings: 'wdth' 92;
+    text-wrap: balance;
+}
+
+.hero__lede em {
+    color: rgb(var(--accent-ink));
+}
+
+/* ---------- Stage: sky, portrait and the stack it stands on ---------- */
+.stage {
+    --px: 0;
+    --py: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 30rem);
+    height: min(39rem, 154vw);
+    margin-inline: auto;
+}
+
+.stage__scene {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+}
+
+.sky {
+    --d: min(90cqw, 80cqh);
+    position: absolute;
+    inset: 0;
+    transform: translate(calc(var(--px) * -22px), calc(var(--py) * -14px));
+    transition: transform 0.6s var(--ease);
+}
+
+.sky__orb,
+.sky__orbit {
+    position: absolute;
+    border-radius: 50%;
+}
+
+.sky__orb {
+    top: 8cqh;
+    left: calc(50% - var(--d) / 2);
+    width: var(--d);
+    height: var(--d);
+    animation: orb-rise 1.6s var(--ease) 0.15s backwards;
+}
+
+/* Day: a setting sun, cut by bands of horizon. */
+.sky__orb {
+    background: linear-gradient(180deg, #ffc866 0%, #ff8c2e 48%, #f2561d 100%);
+    -webkit-mask-image: linear-gradient(#000 0 56%, transparent 56% 57.4%, #000 57.4% 65%, transparent 65% 67.2%, #000 67.2% 74%,
+            transparent 74% 77.4%, #000 77.4% 83%, transparent 83% 87.6%, #000 87.6% 93%, transparent 93%);
+    mask-image: linear-gradient(#000 0 56%, transparent 56% 57.4%, #000 57.4% 65%, transparent 65% 67.2%, #000 67.2% 74%,
+            transparent 74% 77.4%, #000 77.4% 83%, transparent 83% 87.6%, #000 87.6% 93%, transparent 93%);
+}
+
+/* Night: a moon lit from the same side as the portrait. */
+[data-theme='dark'] .sky__orb {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: radial-gradient(circle at 24% 62%, rgb(8 11 20 / 0.5) 0 5%, transparent 5.5%),
+        radial-gradient(circle at 70% 22%, rgb(8 11 20 / 0.34) 0 8%, transparent 8.5%),
+        radial-gradient(circle at 20% 30%, rgb(8 11 20 / 0.3) 0 3%, transparent 3.5%),
+        radial-gradient(circle at 66% 32%, #3a3b56 0%, #232a42 48%, #151b2d 78%);
+    box-shadow: inset calc(var(--d) * -0.07) calc(var(--d) * 0.045) calc(var(--d) * 0.1) calc(var(--d) * -0.03) rgb(255 196 138 / 0.85),
+        0 0 calc(var(--d) * 0.28) rgb(255 150 90 / 0.14);
+}
+
+.sky__orbit {
+    top: calc(8cqh - var(--d) * 0.09);
+    left: calc(50% - var(--d) * 0.59);
+    width: calc(var(--d) * 1.18);
+    height: calc(var(--d) * 1.18);
+    border: 1px dashed rgb(var(--line) / 0.28);
+    animation: spin 48s linear infinite;
+}
+
+.sky__orbit span {
+    position: absolute;
+    top: 14.6%;
+    left: 14.6%;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: -0.4rem;
+    border-radius: 50%;
+    background: rgb(var(--text));
+}
+
+[data-theme='dark'] .sky__orbit span {
+    background: rgb(var(--accent));
+    box-shadow: 0 0 0.9rem rgb(var(--accent));
+}
+
+@keyframes orb-rise {
+    from {
+        opacity: 0;
+        transform: translateY(35%) scale(0.8);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.figure {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    /* runs on behind the stack, so the crop at the knees is never seen */
+    height: 122cqh;
+    aspect-ratio: 820 / 1550;
+    transform: translateX(calc(-50% + var(--px) * 8px));
+    transition: transform 0.6s var(--ease);
+    animation: figure-in 1.2s var(--ease) 0.35s backwards;
+}
+
+@keyframes figure-in {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(3.5rem);
+    }
+}
+
+.figure__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.figure__img--night,
+[data-theme='dark'] .figure__img--day {
+    visibility: hidden;
+}
+
+[data-theme='dark'] .figure__img--night {
+    visibility: visible;
+}
+
+.figure__img--day {
+    filter: drop-shadow(0 1rem 1.5rem rgb(100 45 10 / 0.25));
+}
+
+.status {
+    position: absolute;
+    z-index: 2;
+    top: 52%;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px solid rgb(var(--line) / 0.14);
+    border-radius: 999px;
+    background: rgb(var(--surface));
+    box-shadow: var(--shadow);
+    padding: 0.7rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    animation: rise 0.8s var(--ease) 1.2s backwards, float 5s ease-in-out 2s infinite alternate;
+    transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+}
+
+.status:hover {
+    border-color: rgb(var(--accent));
+    background: rgb(var(--accent));
+    color: rgb(var(--on-accent));
+}
+
+.status__dot {
+    position: relative;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #2f9e57;
+}
+
+.status__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid #2f9e57;
+    animation: ping 2.2s ease-out infinite;
+}
+
+@keyframes ping {
+    from {
+        opacity: 0.9;
+    }
+    to {
+        opacity: 0;
+        transform: scale(2.8);
+    }
+}
+
+@keyframes float {
+    to {
+        translate: 0 -0.6rem;
+    }
+}
+
+.stage__note {
+    position: absolute;
+    z-index: 2;
+    top: 15%;
+    right: 0;
+    color: rgb(var(--text));
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    font-style: italic;
+    line-height: 1;
+    rotate: 6deg;
+    animation: rise 0.8s var(--ease) 1.5s backwards;
+}
+
+.stage__note svg {
+    width: 3.25rem;
+    margin: 0.35rem 0 0 -0.75rem;
+    transform: scaleX(-1);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The plinth: four layers, each a route into the projects that use it. */
+.plinth {
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(0 1.5rem 1.5rem rgb(0 0 0 / 0.18));
+}
+
+.plinth li {
+    /* each layer is a step wider than the one resting on it */
+    margin-inline: calc((3 - var(--i)) * 0.7rem);
+    animation: rise 0.7s var(--ease) backwards;
+    animation-delay: calc(0.75s + (3 - var(--i)) * 0.11s);
+}
+
+.plinth a {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1px solid rgb(var(--line) / 0.16);
+    border-top-color: rgb(var(--line) / 0.28);
+    border-radius: 0.7rem;
+    background: rgb(var(--surface));
+    padding-inline: 1rem;
+    transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ease);
+}
+
+.plinth li:first-child a {
+    background: rgb(var(--text));
+    color: rgb(var(--bg));
+}
+
+.plinth a:hover,
+.plinth a:focus-visible,
+.plinth li:first-child a:hover,
+.plinth li:first-child a:focus-visible {
+    background: rgb(var(--accent));
+    color: rgb(var(--on-accent));
+    transform: translateY(-3px) scale(1.015);
+}
+
+.plinth a:focus-visible {
+    outline-color: rgb(var(--text));
+}
+
+.plinth__name {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.plinth__tools {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.7rem;
+    opacity: 0.85;
+}
+
+.plinth__count {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+/* ---------- Project index along the foot of the hero ---------- */
+.index {
+    position: relative;
+    z-index: 3;
+    border-top: 1px solid rgb(var(--line) / 0.14);
+    background: rgb(var(--surface) / 0.75);
+}
+
+.index ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.5rem;
+}
+
+.index a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 4.75rem;
+    padding-block: 0.6rem;
+}
+
+.index a::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 3px;
+    background: rgb(var(--tint));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+}
+
+.index a:hover::before,
+.index a:focus-visible::before {
+    transform: scaleX(1);
+}
+
+.index__num {
+    color: rgb(var(--tint-ink));
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.9rem;
+    font-style: italic;
+    line-height: 1;
+}
+
+.index__text {
+    display: grid;
+    min-width: 0;
+}
+
+.index__title {
+    font-weight: 700;
+}
+
+.index__kind {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgb(var(--muted));
+    font-size: 0.82rem;
+}
+
+@media (min-width: 1024px) {
+    .index ol {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 1.5rem;
+    }
+}
+
+/* Short desktop screens: fold the stack into two columns so the portrait keeps its size. */
+@media (min-width: 1024px) and (max-height: 780px) {
+    .plinth {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    .plinth li {
+        margin-inline: 0;
+    }
+
+    .plinth a {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .plinth__tools {
+        display: none;
+    }
+
+    /* the folded stack is shallower, so trim the portrait just behind it */
+    .figure {
+        clip-path: inset(-5% -10% 14% -10%);
+    }
+}
+
+/* Very narrow phones */
+@media (max-width: 400px) {
+    .plinth a {
+        grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        padding-inline: 0.7rem;
+    }
+
+    .stage__note {
+        top: 8%;
+    }
+
+    .index__kind {
+        display: none;
+    }
+}
